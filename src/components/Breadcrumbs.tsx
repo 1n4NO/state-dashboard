@@ -1,4 +1,7 @@
 import React from 'react';
+import MuiBreadcrumbs from '@mui/material/Breadcrumbs';
+import Link from '@mui/material/Link';
+import Typography from '@mui/material/Typography';
 
 interface BreadcrumbItem {
   label: string;
@@ -11,15 +14,28 @@ interface BreadcrumbsProps {
 
 export const Breadcrumbs: React.FC<BreadcrumbsProps> = ({ items }) => {
   return (
-    <nav className="flex items-center space-x-2 text-sm text-gray-600 mb-4">
-      {items.map((item, index) => (
-        <React.Fragment key={index}>
-          <button onClick={item.onClick} className="hover:text-blue-600">
+    <MuiBreadcrumbs aria-label="breadcrumb">
+      {items.map((item, index) => {
+        const isLast = index === items.length - 1;
+        return isLast ? (
+          <Typography key={index} color="text.primary">
             {item.label}
-          </button>
-          {index < items.length - 1 && <span>/</span>}
-        </React.Fragment>
-      ))}
-    </nav>
+          </Typography>
+        ) : (
+          <Link
+            key={index}
+            underline="hover"
+            color="inherit"
+            href="#"
+            onClick={(e) => {
+              e.preventDefault();
+              item.onClick();
+            }}
+          >
+            {item.label}
+          </Link>
+        );
+      })}
+    </MuiBreadcrumbs>
   );
 };
