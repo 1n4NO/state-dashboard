@@ -82,10 +82,10 @@ export const ConstituencyPanel: React.FC = () => {
   ) ?? null;
 
   // ACs in the same PC from the AC results data
-  const samePC = acResults.filter(a =>
+  const _samePC = acResults.filter(a =>
     a.ac_name.toLowerCase() === selectedAC.ac_name.toLowerCase() ||
     (stateDetail && a.state.includes(stateDetail.name.split(' ')[0]))
-  ).slice(0, 8);
+  ).slice(0, 8); void _samePC;
 
   const booth = estimatedBoothStats(selectedAC, pcResult);
   const winnerAlliance = pcResult ? getAlliance(pcResult.winner_party) : 'Others';
