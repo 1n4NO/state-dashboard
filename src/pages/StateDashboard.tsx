@@ -4,11 +4,12 @@ import { StateMap } from '../organisms/StateMap';
 import { HistoricalBars } from '../organisms/HistoricalBars';
 import { TurnoutChart } from '../organisms/TurnoutChart';
 import { StateSummaryPanel } from '../organisms/StateSummaryPanel';
+import { ConstituencyPanel } from '../organisms/ConstituencyPanel';
 import { VoteShareDonut } from '../organisms/VoteShareDonut';
 import { MetricCard } from '../molecules/MetricCard';
 
 export const StateDashboard: React.FC = () => {
-  const { stateDetail, selectedYear } = useDashboardStore();
+  const { stateDetail, selectedYear, selectedAC } = useDashboardStore();
 
   if (!stateDetail) return null;
 
@@ -76,16 +77,37 @@ export const StateDashboard: React.FC = () => {
         />
       </div>
 
-      {/* Map + summary */}
-      <div className="widget accent-none" style={{ gridColumn: 'span 7', gridRow: 'span 2' }}>
-        <span className="label">Assembly Constituencies — {stateDetail.name}</span>
-        <StateMap />
-      </div>
+      {/* Map + panel — conditional layout */}
+      {selectedAC ? (
+        <>
+          {/* When AC selected: map takes 7 cols, constituency panel takes 5 */}
+          <div className="widget accent-none" style={{ gridColumn: 'span 7', gridRow: 'span 2' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+              <span className="label">Assembly Constituencies — {stateDetail.name}</span>
+              <span style={{ fontSize: 9, color: 'var(--nda)', fontWeight: 600 }}>
+                {selectedAC.ac_name} selected
+              </span>
+            </div>
+            <StateMap />
+          </div>
 
-      <div className="widget accent-orange" style={{ gridColumn: 'span 5' }}>
-        <span className="label">State Overview</span>
-        <StateSummaryPanel />
-      </div>
+          <div style={{ gridColumn: 'span 5', gridRow: 'span 2', overflowY: 'auto' }}>
+            <ConstituencyPanel />
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="widget accent-none" style={{ gridColumn: 'span 7', gridRow: 'span 2' }}>
+            <span className="label">Assembly Constituencies — {stateDetail.name}</span>
+            <StateMap />
+          </div>
+
+          <div className="widget accent-orange" style={{ gridColumn: 'span 5' }}>
+            <span className="label">State Overview</span>
+            <StateSummaryPanel />
+          </div>
+        </>
+      )}
 
       {/* Historical + Turnout */}
       <div className="widget accent-teal" style={{ gridColumn: 'span 6' }}>

@@ -52,7 +52,7 @@ export const NATIONAL_SUMMARIES: NationalSummary[] = [
 export const STATE_DATA: StateData[] = [
   {
     name: 'Andaman & Nicobar',
-    geoName: 'Andaman and Nicobar',
+    geoName: 'Andaman & Nicobar Island',
     acStateName: 'ANDAMAN AND NICOBAR ISLANDS',
     totalLSSeats: 1,
     totalAC: 30,
@@ -82,7 +82,7 @@ export const STATE_DATA: StateData[] = [
   },
   {
     name: 'Arunachal Pradesh',
-    geoName: 'Arunachal Pradesh',
+    geoName: 'Arunanchal Pradesh',
     acStateName: 'ARUNACHAL PRADESH',
     totalLSSeats: 2,
     totalAC: 60,
@@ -157,7 +157,7 @@ export const STATE_DATA: StateData[] = [
   },
   {
     name: 'Dadra & NH + D&D',
-    geoName: 'Dadra and Nagar Haveli',
+    geoName: 'Dadara & Nagar Havelli',
     acStateName: 'DADRA AND NAGAR HAVELI',
     totalLSSeats: 2,
     totalAC: 0,
@@ -172,7 +172,7 @@ export const STATE_DATA: StateData[] = [
   },
   {
     name: 'Delhi',
-    geoName: 'Delhi',
+    geoName: 'NCT of Delhi',
     acStateName: 'DELHI',
     totalLSSeats: 7,
     totalAC: 70,
@@ -247,7 +247,7 @@ export const STATE_DATA: StateData[] = [
   },
   {
     name: 'Jammu & Kashmir',
-    geoName: 'Jammu and Kashmir',
+    geoName: 'Jammu & Kashmir',
     acStateName: 'JAMMU AND KASHMIR',
     totalLSSeats: 6,
     totalAC: 90,
@@ -412,7 +412,7 @@ export const STATE_DATA: StateData[] = [
   },
   {
     name: 'Odisha',
-    geoName: 'Orissa',
+    geoName: 'Odisha',
     acStateName: 'ODISHA',
     totalLSSeats: 21,
     totalAC: 147,
@@ -547,7 +547,7 @@ export const STATE_DATA: StateData[] = [
   },
   {
     name: 'Uttarakhand',
-    geoName: 'Uttaranchal',
+    geoName: 'Uttarakhand',
     acStateName: 'UTTARAKHAND',
     totalLSSeats: 5,
     totalAC: 70,
@@ -577,11 +577,21 @@ export const STATE_DATA: StateData[] = [
   },
 ];
 
-/** Helper to get data for a state by its GeoJSON NAME_1 */
+/** Normalise GeoJSON state name for fuzzy matching */
+function normaliseGeoName(n: string): string {
+  return n.toLowerCase()
+    .replace(/&/g, 'and')
+    .replace(/\s+/g, ' ')
+    .replace(/nct of /, '')
+    .trim();
+}
+
+/** Helper to get data for a state by its GeoJSON ST_NM */
 export function getStateByGeoName(geoName: string): StateData | undefined {
+  const norm = normaliseGeoName(geoName);
   return STATE_DATA.find(s =>
-    s.geoName.toLowerCase() === geoName.toLowerCase() ||
-    s.name.toLowerCase() === geoName.toLowerCase()
+    normaliseGeoName(s.geoName) === norm ||
+    normaliseGeoName(s.name) === norm
   );
 }
 

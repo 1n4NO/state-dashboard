@@ -10,9 +10,9 @@ const YEARS: SelectedYear[] = [2014, 2019, 2024];
 const App: React.FC = () => {
   const {
     level, selectedYear,
-    searchTerm, stateDetail,
+    searchTerm, stateDetail, selectedAC,
     setLevel, setSelectedRegion, setSelectedYear,
-    setSearchTerm, setStateDetail, reset,
+    setSearchTerm, setStateDetail, setSelectedAC, reset,
   } = useDashboardStore();
 
   // Hash-based navigation
@@ -86,17 +86,37 @@ const App: React.FC = () => {
           {level === 'state' && stateDetail && (
             <>
               <span style={{ color: 'var(--text-muted)', fontSize: 12 }}>›</span>
-              <span style={{
-                fontSize: 12, fontWeight: 600,
-                color: 'var(--text-primary)',
-                background: 'var(--bg-surface)',
-                padding: '3px 8px', borderRadius: 6,
-              }}>
+              <button
+                onClick={() => setSelectedAC(null)}
+                style={{
+                  background: selectedAC ? 'transparent' : 'var(--bg-surface)',
+                  border: 'none', cursor: 'pointer',
+                  fontSize: 12, fontWeight: 600,
+                  color: selectedAC ? 'var(--nda)' : 'var(--text-primary)',
+                  padding: '3px 8px', borderRadius: 6,
+                }}
+              >
                 {stateDetail.name}
-              </span>
+              </button>
               <span style={{ fontSize: 10, color: 'var(--text-muted)' }}>
                 {stateDetail.totalLSSeats} seats
               </span>
+              {selectedAC && (
+                <>
+                  <span style={{ color: 'var(--text-muted)', fontSize: 12 }}>›</span>
+                  <span style={{
+                    fontSize: 12, fontWeight: 600,
+                    color: 'var(--text-primary)',
+                    background: 'var(--bg-surface)',
+                    padding: '3px 8px', borderRadius: 6,
+                  }}>
+                    {selectedAC.ac_name}
+                  </span>
+                  <span style={{ fontSize: 10, color: 'var(--text-muted)' }}>
+                    {selectedAC.pc_name}
+                  </span>
+                </>
+              )}
             </>
           )}
         </div>

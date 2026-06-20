@@ -4,14 +4,8 @@ import { useDashboardStore } from '../store/dashboardStore';
 import { getStateByGeoName } from '../data/electionData';
 
 interface TooltipState {
-  x: number;
-  y: number;
-  name: string;
-  nda: number;
-  india: number;
-  others: number;
-  total: number;
-  visible: boolean;
+  x: number; y: number; name: string;
+  nda: number; india: number; others: number; total: number; visible: boolean;
 }
 
 const ndaColor = (pct: number) => {
@@ -30,8 +24,8 @@ const indiaColor = (pct: number) => {
   return '#93c5fd';
 };
 
-function getStateColor(geoName: string, year: 2014 | 2019 | 2024): string {
-  const state = getStateByGeoName(geoName);
+function getStateColor(stNm: string, year: 2014 | 2019 | 2024): string {
+  const state = getStateByGeoName(stNm);
   if (!state) return '#1e2739';
   const result = state.results.find(r => r.year === year);
   if (!result) return '#1e2739';
@@ -39,13 +33,18 @@ function getStateColor(geoName: string, year: 2014 | 2019 | 2024): string {
   const indiaPct = (result.india / result.totalSeats) * 100;
   if (result.leadingAlliance === 'NDA') return ndaColor(ndaPct);
   if (result.leadingAlliance === 'INDIA') return indiaColor(indiaPct);
-  return '#7c3aed'; // Others/regional
+  return '#7c3aed';
 }
 
 export const IndiaMap: React.FC = () => {
   const svgRef = useRef<SVGSVGElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const { selectedYear, setSelectedRegion, setLevel, setStateDetail, setHoveredState } = useDashboardStore();
+
+  // Keep a ref to selectedYear so drawMap can read latest value without being recreated
+  const yearRef = useRef(selectedYear);
+  yearRef.current = selectedYear;
+
   const [tooltip, setTooltip] = useState<TooltipState>({
     x: 0, y: 0, name: '', nda: 0, india: 0, others: 0, total: 0, visible: false,
   });
@@ -53,6 +52,7 @@ export const IndiaMap: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const geoDataRef = useRef<any>(null);
 
+  // Full map draw (only runs on load + resize)
   const drawMap = useCallback(() => {
     if (!svgRef.current || !geoDataRef.current) return;
     const container = containerRef.current;
@@ -71,39 +71,42 @@ export const IndiaMap: React.FC = () => {
     g.selectAll<SVGPathElement, any>('path')
       .data(geoDataRef.current.features)
       .join('path')
+      .attr('class', 'state-path')
       .attr('d', path as any)
-      .attr('fill', (d: any) => getStateColor(d.properties.NAME_1, selectedYear))
+      .attr('fill', (d: any) => getStateColor(d.properties.ST_NM, yearRef.current))
       .attr('stroke', '#0c1018')
       .attr('stroke-width', 0.8)
       .style('cursor', 'pointer')
       .on('mousemove', (event: MouseEvent, d: any) => {
-        const state = getStateByGeoName(d.properties.NAME_1);
-        const result = state?.results.find(r => r.year === selectedYear);
+        const state = getStateByGeoName(d.properties.ST_NM);
+        const result = state?.results.find(r => r.year === yearRef.current);
         setTooltip({
           x: event.clientX + 12,
           y: event.clientY - 10,
-          name: state?.name ?? d.properties.NAME_1,
+          name: state?.name ?? d.properties.ST_NM,
           nda: result?.nda ?? 0,
           india: result?.india ?? 0,
           others: result?.others ?? 0,
           total: result?.totalSeats ?? 0,
           visible: true,
         });
-        setHoveredState(d.properties.NAME_1);
-        d3.select(event.currentTarget as Element).attr('stroke', 'rgba(255,255,255,0.5)').attr('stroke-width', 1.5);
+        setHoveredState(d.properties.ST_NM);
+        d3.select(event.currentTarget as Element)
+          .attr('stroke', 'rgba(255,255,255,0.5)').attr('stroke-width', 1.5);
       })
       .on('mouseleave', (event: MouseEvent) => {
         setTooltip(t => ({ ...t, visible: false }));
         setHoveredState(null);
-        d3.select(event.currentTarget as Element).attr('stroke', '#0c1018').attr('stroke-width', 0.8);
+        d3.select(event.currentTarget as Element)
+          .attr('stroke', '#0c1018').attr('stroke-width', 0.8);
       })
       .on('click', (_event: MouseEvent, d: any) => {
-        const state = getStateByGeoName(d.properties.NAME_1);
+        const state = getStateByGeoName(d.properties.ST_NM);
         if (!state) return;
-        setSelectedRegion(d.properties.NAME_1);
+        setSelectedRegion(d.properties.ST_NM);
         setStateDetail(state);
         setLevel('state');
-        window.location.hash = `#state/${encodeURIComponent(d.properties.NAME_1)}`;
+        window.location.hash = `#state/${encodeURIComponent(d.properties.ST_NM)}`;
       });
 
     // State labels for larger states
@@ -112,7 +115,7 @@ export const IndiaMap: React.FC = () => {
       .data(geoDataRef.current.features.filter((d: any) => {
         try {
           const b = path.bounds(d);
-          return (b[1][0] - b[0][0]) * (b[1][1] - b[0][1]) > labelThreshold;
+          return (b[1][0]-b[0][0]) * (b[1][1]-b[0][1]) > labelThreshold;
         } catch { return false; }
       }))
       .join('text')
@@ -125,16 +128,23 @@ export const IndiaMap: React.FC = () => {
       .attr('font-size', '7px')
       .attr('pointer-events', 'none')
       .text((d: any) => {
-        const state = getStateByGeoName(d.properties.NAME_1);
+        const state = getStateByGeoName(d.properties.ST_NM);
         return state?.name.split(' ')[0] ?? '';
       });
-  }, [selectedYear, setHoveredState, setLevel, setSelectedRegion, setStateDetail]);
+  }, [setHoveredState, setLevel, setSelectedRegion, setStateDetail]);
+  // NOTE: selectedYear is intentionally NOT in deps — we use yearRef and updateColors instead
 
+  // Targeted color update — only updates fill attributes, no full redraw
+  const updateColors = useCallback(() => {
+    if (!svgRef.current || !geoDataRef.current) return;
+    d3.select(svgRef.current)
+      .selectAll<SVGPathElement, any>('.state-path')
+      .attr('fill', (d: any) => getStateColor(d.properties.ST_NM, yearRef.current));
+  }, []);
+
+  // Load data once
   useEffect(() => {
-    if (geoDataRef.current) {
-      drawMap();
-      return;
-    }
+    if (geoDataRef.current) { drawMap(); return; }
     setLoading(true);
     d3.json('/india_state.geojson')
       .then((data) => {
@@ -148,11 +158,17 @@ export const IndiaMap: React.FC = () => {
       });
   }, [drawMap]);
 
+  // Redraw on resize
   useEffect(() => {
     const obs = new ResizeObserver(() => drawMap());
     if (containerRef.current) obs.observe(containerRef.current);
     return () => obs.disconnect();
   }, [drawMap]);
+
+  // Update ONLY colors when year changes (fast, no full redraw)
+  useEffect(() => {
+    updateColors();
+  }, [selectedYear, updateColors]);
 
   return (
     <div ref={containerRef} style={{ width: '100%', position: 'relative' }}>
