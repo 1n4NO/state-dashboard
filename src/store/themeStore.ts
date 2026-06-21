@@ -12,7 +12,7 @@ function applyTheme(theme: Theme) {
   localStorage.setItem('polinsight_theme', theme);
 }
 
-const stored = (localStorage.getItem('polinsight_theme') as Theme | null) ?? 'dark';
+const stored = (localStorage.getItem('polinsight_theme') as Theme | null) ?? 'light';
 applyTheme(stored);
 
 export const useThemeStore = create<ThemeState>((set, get) => ({
