@@ -49,10 +49,11 @@ export const Sparkline: React.FC<SparklineProps> = ({
     <>
       <svg
         ref={svgRef}
-        width={width}
+        width="100%"
         height={height}
         viewBox={`0 0 ${width} ${height}`}
-        style={{ overflow: 'visible', cursor: 'crosshair' }}
+        preserveAspectRatio="none"
+        style={{ overflow: 'visible', cursor: 'crosshair', display: 'block' }}
         onMouseMove={handleMouseMove}
         onMouseLeave={() => setTip(null)}
       >

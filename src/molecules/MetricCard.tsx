@@ -36,7 +36,7 @@ export const MetricCard: React.FC<MetricCardProps> = ({
   style,
   children,
 }) => (
-  <div className={`widget ${accentClass} fade-in`} style={style}>
+  <div className={`widget ${accentClass} fade-in`} style={{ display: 'flex', flexDirection: 'column', ...style }}>
     <span className="label">{label}</span>
     <StatNumber value={value} size={valueSize} color={valueColor} />
     {trend !== undefined && (
@@ -44,18 +44,17 @@ export const MetricCard: React.FC<MetricCardProps> = ({
         <TrendIndicator value={trend} suffix="%" label={trendLabel} inverted={trendInverted} />
       </div>
     )}
+    {children}
     {sparkData && (
-      <div style={{ marginTop: 10 }}>
+      <div style={{ marginTop: 'auto', paddingTop: 10 }}>
         <Sparkline
           data={sparkData}
           color={sparkColor ?? 'var(--nda)'}
-          width={160}
-          height={28}
+          height={36}
           labels={sparkLabels}
           unit={sparkUnit}
         />
       </div>
     )}
-    {children}
   </div>
 );

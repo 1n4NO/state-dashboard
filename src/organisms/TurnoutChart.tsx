@@ -14,7 +14,9 @@ interface TipState {
 
 export const TurnoutChart: React.FC<TurnoutChartProps> = ({ stateData }) => {
   const svgRef = useRef<SVGSVGElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
   const [tip, setTip] = useState<TipState | null>(null);
+  const [chartH, setChartH] = useState(120);
 
   const data = stateData
     ? stateData.results.map(r => ({ label: String(r.year), value: r.turnout }))
@@ -41,10 +43,22 @@ export const TurnoutChart: React.FC<TurnoutChartProps> = ({ stateData }) => {
   const setTipRef = useRef(setTip);
   setTipRef.current = setTip;
 
+  // Measure container height so bars can fill it
+  useEffect(() => {
+    if (!containerRef.current) return;
+    const ro = new ResizeObserver(entries => {
+      const h = entries[0].contentRect.height;
+      if (h > 0) setChartH(h);
+    });
+    ro.observe(containerRef.current);
+    return () => ro.disconnect();
+  }, []);
+
   useEffect(() => {
     if (!svgRef.current) return;
-    const w = 360, h = 80;
-    const padLeft = 24, padRight = 4, padBottom = 16, padTop = 4;
+    const w = 400;
+    const h = chartH;
+    const padLeft = 4, padRight = 4, padBottom = 16, padTop = 6;
     const innerW = w - padLeft - padRight;
     const innerH = h - padBottom - padTop;
 
@@ -56,14 +70,14 @@ export const TurnoutChart: React.FC<TurnoutChartProps> = ({ stateData }) => {
     const xScale = d3.scaleBand()
       .domain(chartData.map(d => d.label))
       .range([padLeft, padLeft + innerW])
-      .padding(0.25);
+      .padding(0.2);
 
     const yMin = Math.max(0, Math.min(...chartData.map(d => d.value)) - 5);
     const yMax = Math.min(100, Math.max(...chartData.map(d => d.value)) + 5);
     const yScale = d3.scaleLinear().domain([yMin, yMax]).range([padTop + innerH, padTop]);
 
     const barFill = (_d: (typeof chartData)[0], i: number) =>
-      i === 2 ? 'var(--india)' : 'rgba(59,130,246,0.5)';
+      i === chartData.length - 1 ? 'var(--india)' : 'rgba(59,130,246,0.45)';
 
     svg.selectAll<SVGRectElement, (typeof chartData)[0]>('rect')
       .data(chartData)
@@ -71,7 +85,7 @@ export const TurnoutChart: React.FC<TurnoutChartProps> = ({ stateData }) => {
       .attr('x', d => xScale(d.label) ?? 0)
       .attr('y', d => yScale(d.value))
       .attr('width', xScale.bandwidth())
-      .attr('height', d => padTop + innerH - yScale(d.value))
+      .attr('height', d => Math.max(0, padTop + innerH - yScale(d.value)))
       .attr('fill', barFill)
       .attr('rx', 2)
       .style('cursor', 'pointer')
@@ -91,32 +105,32 @@ export const TurnoutChart: React.FC<TurnoutChartProps> = ({ stateData }) => {
       .join('text')
       .attr('class', 'xl')
       .attr('x', d => (xScale(d.label) ?? 0) + xScale.bandwidth() / 2)
-      .attr('y', h - 2)
+      .attr('y', h - 3)
       .attr('text-anchor', 'middle')
       .attr('fill', '#475569')
-      .attr('font-size', 7)
+      .attr('font-size', 8)
       .attr('pointer-events', 'none')
       .text(d => d.label);
 
-    // Value labels
+    // Value labels above bars
     svg.selectAll('text.vl')
       .data(chartData)
       .join('text')
       .attr('class', 'vl')
       .attr('x', d => (xScale(d.label) ?? 0) + xScale.bandwidth() / 2)
-      .attr('y', d => yScale(d.value) - 2)
+      .attr('y', d => yScale(d.value) - 3)
       .attr('text-anchor', 'middle')
       .attr('fill', '#94a3b8')
-      .attr('font-size', 7)
+      .attr('font-size', 8)
       .attr('pointer-events', 'none')
       .text(d => `${d.value.toFixed(0)}%`);
-  }, [chartData]);
+  }, [chartData, chartH]);
 
   return (
-    <>
-      <div>
-        <span className="label">{stateData ? 'Turnout by Election Year' : 'Turnout by State — 2024'}</span>
-        <svg ref={svgRef} style={{ width: '100%', marginTop: 4 }} />
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+      <span className="label">{stateData ? 'Turnout by Election Year' : 'Turnout by State — 2024'}</span>
+      <div ref={containerRef} style={{ flex: 1, minHeight: 0, marginTop: 4 }}>
+        <svg ref={svgRef} preserveAspectRatio="none" style={{ width: '100%', height: '100%', display: 'block' }} />
       </div>
       {tip && (
         <ChartTooltip x={tip.x} y={tip.y} visible>
@@ -126,6 +140,6 @@ export const TurnoutChart: React.FC<TurnoutChartProps> = ({ stateData }) => {
           </div>
         </ChartTooltip>
       )}
-    </>
+    </div>
   );
 };

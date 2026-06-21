@@ -190,52 +190,55 @@ export const IndiaDashboard: React.FC = () => {
         )}
       </div>
 
-      {/* ── Row 3: Historical + Turnout + Intel ───────────────────── */}
+      {/* ── Row 3: Historical + NDA stats combined (right of map) ── */}
       <div className="widget accent-teal" style={{ gridColumn: 'span 5' }}>
         <HistoricalBars />
+        {/* NDA Vote Share folded in below the chart */}
+        <div style={{
+          borderTop: '1px solid var(--border)', marginTop: 12, paddingTop: 12,
+          display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8,
+        }}>
+          <div>
+            <span className="label">NDA Vote Share</span>
+            <div style={{ fontSize: 22, fontWeight: 700, color: 'var(--nda)', lineHeight: 1 }}>
+              {nat.ndaVoteShare.toFixed(1)}%
+            </div>
+            <div style={{ fontSize: 10, color: ndaSwing >= 0 ? 'var(--success)' : 'var(--danger)', marginTop: 3 }}>
+              {ndaSwing >= 0 ? '▲' : '▼'} {Math.abs(ndaSwing)} seats
+            </div>
+          </div>
+          <div>
+            <span className="label">Majority Gap</span>
+            <div style={{
+              fontSize: 22, fontWeight: 700, lineHeight: 1,
+              color: nat.ndaTotal >= 272 ? 'var(--success)' : 'var(--danger)',
+            }}>
+              {nat.ndaTotal >= 272 ? '+' : ''}{nat.ndaTotal - 272}
+            </div>
+            <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 3 }}>
+              {nat.ndaTotal >= 272 ? 'Above majority' : 'Short of 272'}
+            </div>
+          </div>
+          <div>
+            <span className="label">Contested</span>
+            <div style={{ fontSize: 22, fontWeight: 700, color: 'var(--others)', lineHeight: 1 }}>
+              {statesFlipped > 0 ? statesFlipped * 3 : 8}
+            </div>
+            <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 3 }}>
+              States &lt;5 seat margin
+            </div>
+          </div>
+        </div>
       </div>
 
-      <div className="widget accent-blue" style={{ gridColumn: 'span 4' }}>
+      {/* ── Row 4: Turnout + Intel at 50% width each ─────────────── */}
+      <div className="widget accent-blue" style={{ gridColumn: 'span 6', display: 'flex', flexDirection: 'column', height: 340 }}>
         <TurnoutChart />
       </div>
 
-      <div className="widget accent-none" style={{ gridColumn: 'span 3', borderLeft: '2px solid var(--nda)' }}>
+      <div className="widget accent-none" style={{ gridColumn: 'span 6', borderLeft: '2px solid var(--nda)', height: 340, overflow: 'auto' }}>
         <span className="label" style={{ color: 'var(--nda)' }}>Election Intelligence</span>
         <IntelFeed />
-      </div>
-
-      {/* ── Row 4: Summary stats ──────────────────────────────────── */}
-      <div className="widget accent-orange" style={{ gridColumn: 'span 4' }}>
-        <span className="label">NDA Vote Share — {selectedYear}</span>
-        <div style={{ fontSize: 28, fontWeight: 700, color: 'var(--nda)', lineHeight: 1 }}>
-          {nat.ndaVoteShare.toFixed(1)}%
-        </div>
-        <div style={{ fontSize: 10, color: ndaSwing >= 0 ? 'var(--success)' : 'var(--danger)', marginTop: 4 }}>
-          {ndaSwing >= 0 ? '▲' : '▼'} {Math.abs(ndaSwing)} seats vs prev election
-        </div>
-      </div>
-
-      <div className="widget accent-blue" style={{ gridColumn: 'span 4' }}>
-        <span className="label">Majority Gap</span>
-        <div style={{
-          fontSize: 28, fontWeight: 700, lineHeight: 1,
-          color: nat.ndaTotal >= 272 ? 'var(--success)' : 'var(--danger)',
-        }}>
-          {nat.ndaTotal >= 272 ? '+' : ''}{nat.ndaTotal - 272}
-        </div>
-        <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 4 }}>
-          {nat.ndaTotal >= 272 ? 'Above majority threshold' : 'Short of majority (272)'}
-        </div>
-      </div>
-
-      <div className="widget accent-purple" style={{ gridColumn: 'span 4' }}>
-        <span className="label">Contested States</span>
-        <div style={{ fontSize: 28, fontWeight: 700, color: 'var(--others)', lineHeight: 1 }}>
-          {statesFlipped > 0 ? statesFlipped * 3 : 8}
-        </div>
-        <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 4 }}>
-          States with margin &lt;5 seats — watch list
-        </div>
       </div>
 
     </div>
