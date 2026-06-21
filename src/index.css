@@ -1,11 +1,14 @@
 @import "tailwindcss";
 
+/* ── Dark theme (default) ─────────────────────────────────────── */
 :root {
   --bg-base: #0c1018;
   --bg-widget: #141924;
   --bg-widget-hover: #1a2132;
   --bg-surface: #1e2739;
+  --bg-elevated: #253045;
   --border: #1e2739;
+  --border-hover: #2a3650;
   --border-subtle: #162030;
   --text-primary: #f1f5f9;
   --text-secondary: #94a3b8;
@@ -20,7 +23,29 @@
   --danger: #ef4444;
   --warning: #f59e0b;
   --info: #14b8a6;
+  --shadow: rgba(0,0,0,0.5);
+  --bg-header: rgba(12,16,24,0.92);
   --font-mono: 'JetBrains Mono','Fira Code',ui-monospace,monospace;
+}
+
+/* ── Light theme ──────────────────────────────────────────────── */
+[data-theme="light"] {
+  --bg-base: #f0f4f8;
+  --bg-widget: #ffffff;
+  --bg-widget-hover: #f8fafc;
+  --bg-surface: #e2eaf3;
+  --bg-elevated: #f1f5f9;
+  --border: #cbd5e1;
+  --border-hover: #94a3b8;
+  --border-subtle: #e2e8f0;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #94a3b8;
+  --nda-dim: rgba(249,115,22,0.10);
+  --india-dim: rgba(59,130,246,0.10);
+  --others-dim: rgba(139,92,246,0.10);
+  --shadow: rgba(0,0,0,0.12);
+  --bg-header: rgba(240,244,248,0.92);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -48,7 +73,7 @@ html, body, #root {
   overflow: hidden;
   transition: border-color 0.2s;
 }
-.widget:hover { border-color: #2a3650; }
+.widget:hover { border-color: var(--border-hover); }
 
 .widget::before {
   content: '';
@@ -101,7 +126,7 @@ html, body, #root {
 
 .map-tooltip {
   position: fixed;
-  background: #1a2132;
+  background: var(--bg-widget);
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 8px 12px;

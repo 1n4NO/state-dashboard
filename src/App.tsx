@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { useDashboardStore } from './store/dashboardStore';
+import { useThemeStore } from './store/themeStore';
 import { getStateByGeoName } from './data/electionData';
 import { IndiaDashboard } from './pages/IndiaDashboard';
 import { StateDashboard } from './pages/StateDashboard';
@@ -8,6 +9,7 @@ import type { SelectedYear } from './store/dashboardStore';
 const YEARS: SelectedYear[] = [2014, 2019, 2024];
 
 const App: React.FC = () => {
+  const { theme, toggle: toggleTheme } = useThemeStore();
   const {
     level, selectedYear,
     searchTerm, stateDetail, selectedAC,
@@ -45,7 +47,7 @@ const App: React.FC = () => {
       {/* Header */}
       <header style={{
         position: 'sticky', top: 0, zIndex: 100,
-        background: 'rgba(12,16,24,0.92)',
+        background: 'var(--bg-header)',
         backdropFilter: 'blur(12px)',
         borderBottom: '1px solid var(--border)',
         padding: '0 16px',
@@ -135,6 +137,26 @@ const App: React.FC = () => {
             outline: 'none', width: 160,
           }}
         />
+
+        {/* Theme toggle */}
+        <button
+          onClick={toggleTheme}
+          title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+          style={{
+            background: 'var(--bg-surface)',
+            border: '1px solid var(--border)',
+            borderRadius: 8,
+            padding: '5px 10px',
+            cursor: 'pointer',
+            fontSize: 14,
+            lineHeight: 1,
+            flexShrink: 0,
+            color: 'var(--text-secondary)',
+            transition: 'all 0.15s',
+          }}
+        >
+          {theme === 'dark' ? '☀️' : '🌙'}
+        </button>
 
         {/* Year selector */}
         <div style={{ display: 'flex', gap: 4, flexShrink: 0 }}>
