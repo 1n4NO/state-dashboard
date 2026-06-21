@@ -11,9 +11,12 @@ interface MetricCardProps {
   trendInverted?: boolean;
   sparkData?: number[];
   sparkColor?: string;
+  sparkLabels?: (string | number)[];
+  sparkUnit?: string;
   accentClass?: string;
   valueColor?: string;
   valueSize?: 'sm' | 'md' | 'lg' | 'xl';
+  style?: React.CSSProperties;
   children?: React.ReactNode;
 }
 
@@ -25,12 +28,15 @@ export const MetricCard: React.FC<MetricCardProps> = ({
   trendInverted,
   sparkData,
   sparkColor,
+  sparkLabels,
+  sparkUnit,
   accentClass = 'accent-orange',
   valueColor,
   valueSize = 'lg',
+  style,
   children,
 }) => (
-  <div className={`widget ${accentClass} fade-in`} style={{ height: '100%' }}>
+  <div className={`widget ${accentClass} fade-in`} style={style}>
     <span className="label">{label}</span>
     <StatNumber value={value} size={valueSize} color={valueColor} />
     {trend !== undefined && (
@@ -40,7 +46,14 @@ export const MetricCard: React.FC<MetricCardProps> = ({
     )}
     {sparkData && (
       <div style={{ marginTop: 10 }}>
-        <Sparkline data={sparkData} color={sparkColor ?? 'var(--nda)'} width={160} height={32} />
+        <Sparkline
+          data={sparkData}
+          color={sparkColor ?? 'var(--nda)'}
+          width={160}
+          height={28}
+          labels={sparkLabels}
+          unit={sparkUnit}
+        />
       </div>
     )}
     {children}

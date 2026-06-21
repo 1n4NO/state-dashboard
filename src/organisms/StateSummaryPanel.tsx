@@ -67,7 +67,7 @@ export const StateSummaryPanel: React.FC = () => {
           <div style={{ fontSize: 10, color: ndaSwing >= 0 ? 'var(--success)' : 'var(--danger)', marginTop: 3 }}>
             {ndaSwing >= 0 ? '+' : ''}{ndaSwing} vs {prev?.year}
           </div>
-          <Sparkline data={sparkNDA} color="var(--nda)" width={80} height={22} />
+          <Sparkline data={sparkNDA} color="var(--nda)" width={80} height={22} labels={['2014','2019','2024']} unit=" seats" />
         </div>
         <div style={{ background: 'var(--india-dim)', borderRadius: 8, padding: 10 }}>
           <div style={{ fontSize: 9, color: 'var(--india)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 3 }}>INDIA Seats</div>
@@ -75,7 +75,7 @@ export const StateSummaryPanel: React.FC = () => {
           <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 3 }}>
             Others: {result.others}
           </div>
-          <Sparkline data={stateDetail.results.map(r => r.india)} color="var(--india)" width={80} height={22} />
+          <Sparkline data={stateDetail.results.map(r => r.india)} color="var(--india)" width={80} height={22} labels={['2014','2019','2024']} unit=" seats" />
         </div>
       </div>
 
@@ -104,7 +104,7 @@ export const StateSummaryPanel: React.FC = () => {
       {/* Turnout trend */}
       <div>
         <span className="label">Turnout Trend</span>
-        <Sparkline data={sparkTurnout} color="var(--info)" width={200} height={32} />
+        <Sparkline data={sparkTurnout} color="var(--info)" width={200} height={32} labels={['2014','2019','2024']} unit="%" />
         <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 2, fontSize: 9, color: 'var(--text-muted)' }}>
           <span>2014</span><span>2019</span><span>2024</span>
         </div>

@@ -26,13 +26,18 @@ export function useNationalStats() {
     );
 
     // States flipped between elections
-    const statesFlipped = prev
+    const flippedStatesList = prev
       ? STATE_DATA.filter(s => {
           const cur = s.results.find(r => r.year === selectedYear);
           const prv = s.results.find(r => r.year === prev.year);
           return cur && prv && cur.leadingAlliance !== prv.leadingAlliance;
-        }).length
-      : 0;
+        }).map(s => {
+          const cur = s.results.find(r => r.year === selectedYear)!;
+          const prv = s.results.find(r => r.year === prev!.year)!;
+          return { name: s.name, from: prv.leadingAlliance, to: cur.leadingAlliance };
+        })
+      : [];
+    const statesFlipped = flippedStatesList.length;
 
     return {
       summary,
@@ -44,6 +49,7 @@ export function useNationalStats() {
       indiaTrend,
       turnoutTrend,
       statesFlipped,
+      flippedStatesList,
       majority: 272,
     };
   }, [selectedYear]);

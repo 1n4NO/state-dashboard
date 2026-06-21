@@ -3,6 +3,7 @@ import { useDashboardStore } from '../store/dashboardStore';
 import type { SelectedAC } from '../store/dashboardStore';
 import { SeatSplitBar } from '../molecules/SeatSplitBar';
 import { InfluencersList } from '../molecules/InfluencersList';
+import { ChartTooltip } from '../atoms/ChartTooltip';
 
 interface PCResult {
   state: string;
@@ -67,6 +68,9 @@ export const ConstituencyPanel: React.FC = () => {
   const { selectedAC, setSelectedAC, stateDetail, selectedYear } = useDashboardStore();
   const [pcResults, setPcResults] = useState<PCResult[]>([]);
   const [acResults, setAcResults] = useState<ACResult[]>([]);
+  const [boothTip, setBoothTip] = useState<{
+    x: number; y: number; cluster: number; pct: number; color: string;
+  } | null>(null);
 
   useEffect(() => {
     fetch('/pc_results.json').then(r => r.json()).then(setPcResults).catch(() => {});
@@ -222,12 +226,27 @@ export const ConstituencyPanel: React.FC = () => {
               return (
                 <div
                   key={i}
-                  style={{ flex: 1, height: h, borderRadius: '2px 2px 0 0', background: color + 'cc' }}
-                  title={`Booth cluster ${i + 1}: ~${pct.toFixed(0)}% turnout`}
+                  style={{ flex: 1, height: h, borderRadius: '2px 2px 0 0', background: color + 'cc', cursor: 'pointer' }}
+                  onMouseEnter={e => setBoothTip({ x: e.clientX, y: e.clientY, cluster: i + 1, pct, color })}
+                  onMouseMove={e => setBoothTip(t => t ? { ...t, x: e.clientX, y: e.clientY } : null)}
+                  onMouseLeave={() => setBoothTip(null)}
                 />
               );
             })}
           </div>
+          {boothTip && (
+            <ChartTooltip x={boothTip.x} y={boothTip.y} visible>
+              <div style={{ fontWeight: 700, color: boothTip.color, marginBottom: 3 }}>
+                Booth Cluster {boothTip.cluster}
+              </div>
+              <div style={{ color: 'var(--text-secondary)' }}>
+                Turnout: <strong>~{boothTip.pct.toFixed(0)}%</strong>
+              </div>
+              <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 2 }}>
+                {boothTip.pct < 55 ? '⚠ Low turnout' : boothTip.pct < 65 ? 'Moderate' : boothTip.pct < 75 ? 'Good' : '✓ High turnout'}
+              </div>
+            </ChartTooltip>
+          )}
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 8, color: 'var(--text-muted)', marginTop: 3 }}>
             <span>Booth #1</span>
             <span>← Turnout distribution →</span>

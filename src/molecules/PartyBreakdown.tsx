@@ -29,7 +29,12 @@ export const PartyBreakdown: React.FC<PartyBreakdownProps> = ({ parties, total }
             <span style={{ fontSize: 11, fontWeight: 700, color: p.color }}>{p.seats}</span>
           </div>
         </div>
-        <ProgressBar value={(p.seats / total) * 100} color={p.color} height={4} />
+        <ProgressBar
+          value={(p.seats / total) * 100}
+          color={p.color}
+          height={4}
+          tooltipContent={`${p.name}: ${p.seats} seats (${((p.seats / total) * 100).toFixed(1)}%)`}
+        />
       </div>
     ))}
   </div>

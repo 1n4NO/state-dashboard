@@ -1,38 +1,45 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import * as d3 from 'd3';
 import { STATE_DATA } from '../data/electionData';
 import type { StateData } from '../data/types';
+import { ChartTooltip } from '../atoms/ChartTooltip';
 
 interface TurnoutChartProps {
   stateData?: StateData | null;
 }
 
+interface TipState {
+  x: number; y: number; label: string; value: number;
+}
+
 export const TurnoutChart: React.FC<TurnoutChartProps> = ({ stateData }) => {
   const svgRef = useRef<SVGSVGElement>(null);
+  const [tip, setTip] = useState<TipState | null>(null);
 
   const data = stateData
-    ? stateData.results.map(r => ({ label: String(r.year), value: r.turnout, year: r.year }))
+    ? stateData.results.map(r => ({ label: String(r.year), value: r.turnout }))
     : [
-        { label: '2014', value: 66.4, year: 2014 as const },
-        { label: '2019', value: 67.4, year: 2019 as const },
-        { label: '2024', value: 65.8, year: 2024 as const },
-        // Also show top-5 states average for context
+        { label: '2014', value: 66.4 },
+        { label: '2019', value: 67.4 },
+        { label: '2024', value: 65.8 },
       ];
 
-  // Add per-state turnout comparison if not stateData
   const stateRows = !stateData
     ? STATE_DATA
         .filter(s => s.results.find(r => r.year === 2024))
         .map(s => ({
-            label: s.name.split(' ')[0].slice(0, 6),
-            value: s.results.find(r => r.year === 2024)?.turnout ?? 0,
-            year: 2024 as const,
-          }))
+          label: s.name.split(' ')[0].slice(0, 6),
+          value: s.results.find(r => r.year === 2024)?.turnout ?? 0,
+        }))
         .sort((a, b) => b.value - a.value)
         .slice(0, 10)
     : [];
 
   const chartData = stateData ? data : stateRows;
+
+  // Keep a stable ref to setTip so D3 closures always have the latest setter
+  const setTipRef = useRef(setTip);
+  setTipRef.current = setTip;
 
   useEffect(() => {
     if (!svgRef.current) return;
@@ -55,16 +62,28 @@ export const TurnoutChart: React.FC<TurnoutChartProps> = ({ stateData }) => {
     const yMax = Math.min(100, Math.max(...chartData.map(d => d.value)) + 5);
     const yScale = d3.scaleLinear().domain([yMin, yMax]).range([padTop + innerH, padTop]);
 
-    // Bars
-    svg.selectAll('rect')
+    const barFill = (_d: (typeof chartData)[0], i: number) =>
+      i === 2 ? 'var(--india)' : 'rgba(59,130,246,0.5)';
+
+    svg.selectAll<SVGRectElement, (typeof chartData)[0]>('rect')
       .data(chartData)
       .join('rect')
       .attr('x', d => xScale(d.label) ?? 0)
       .attr('y', d => yScale(d.value))
       .attr('width', xScale.bandwidth())
       .attr('height', d => padTop + innerH - yScale(d.value))
-      .attr('fill', (_d, i) => i === 2 ? 'var(--india)' : 'rgba(59,130,246,0.5)')
-      .attr('rx', 2);
+      .attr('fill', barFill)
+      .attr('rx', 2)
+      .style('cursor', 'pointer')
+      .on('mouseover', (event: MouseEvent, d) => {
+        setTipRef.current({ x: event.clientX, y: event.clientY, label: d.label, value: d.value });
+      })
+      .on('mousemove', (event: MouseEvent, d) => {
+        setTipRef.current({ x: event.clientX, y: event.clientY, label: d.label, value: d.value });
+      })
+      .on('mouseout', () => {
+        setTipRef.current(null);
+      });
 
     // X labels
     svg.selectAll('text.xl')
@@ -76,6 +95,7 @@ export const TurnoutChart: React.FC<TurnoutChartProps> = ({ stateData }) => {
       .attr('text-anchor', 'middle')
       .attr('fill', '#475569')
       .attr('font-size', 7)
+      .attr('pointer-events', 'none')
       .text(d => d.label);
 
     // Value labels
@@ -88,13 +108,24 @@ export const TurnoutChart: React.FC<TurnoutChartProps> = ({ stateData }) => {
       .attr('text-anchor', 'middle')
       .attr('fill', '#94a3b8')
       .attr('font-size', 7)
+      .attr('pointer-events', 'none')
       .text(d => `${d.value.toFixed(0)}%`);
   }, [chartData]);
 
   return (
-    <div>
-      <span className="label">{stateData ? 'Turnout by Election Year' : 'Turnout by State — 2024'}</span>
-      <svg ref={svgRef} style={{ width: '100%', marginTop: 4 }} />
-    </div>
+    <>
+      <div>
+        <span className="label">{stateData ? 'Turnout by Election Year' : 'Turnout by State — 2024'}</span>
+        <svg ref={svgRef} style={{ width: '100%', marginTop: 4 }} />
+      </div>
+      {tip && (
+        <ChartTooltip x={tip.x} y={tip.y} visible>
+          <div style={{ fontWeight: 700, color: 'var(--india)', marginBottom: 3 }}>{tip.label}</div>
+          <div style={{ color: 'var(--text-secondary)' }}>
+            Turnout: <strong>{tip.value.toFixed(1)}%</strong>
+          </div>
+        </ChartTooltip>
+      )}
+    </>
   );
 };

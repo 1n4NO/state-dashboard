@@ -3,7 +3,11 @@ import { STATE_DATA } from '../data/electionData';
 import { Badge } from '../atoms/Badge';
 import { useDashboardStore } from '../store/dashboardStore';
 
-export const StateLeaderboard: React.FC = () => {
+interface StateLeaderboardProps {
+  limit?: number;
+}
+
+export const StateLeaderboard: React.FC<StateLeaderboardProps> = ({ limit = 10 }) => {
   const { selectedYear, setSelectedRegion, setLevel, setStateDetail } = useDashboardStore();
 
   const rows = useMemo(() => {
@@ -16,8 +20,8 @@ export const StateLeaderboard: React.FC = () => {
       })
       .filter(x => x.result && x.result.totalSeats >= 5)
       .sort((a, b) => (b.result?.totalSeats ?? 0) - (a.result?.totalSeats ?? 0))
-      .slice(0, 10);
-  }, [selectedYear]);
+      .slice(0, limit);
+  }, [selectedYear, limit]);
 
   const handleClick = (geoName: string) => {
     const s = STATE_DATA.find(x => x.geoName === geoName);
