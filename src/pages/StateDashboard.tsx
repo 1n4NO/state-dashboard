@@ -7,6 +7,7 @@ import { StateSummaryPanel } from '../organisms/StateSummaryPanel';
 import { ConstituencyPanel } from '../organisms/ConstituencyPanel';
 import { VoteShareDonut } from '../organisms/VoteShareDonut';
 import { MetricCard } from '../molecules/MetricCard';
+import { Sparkline } from '../atoms/Sparkline';
 
 export const StateDashboard: React.FC = () => {
   const { stateDetail, selectedYear, selectedAC } = useDashboardStore();
@@ -19,7 +20,11 @@ export const StateDashboard: React.FC = () => {
   if (!result) return null;
 
   const ndaSwing = prev ? result.nda - prev.nda : 0;
-  const ndaTrend = stateDetail.results.map(r => r.nda);
+  const yearLabels = stateDetail.results.map(r => String(r.year));
+  const ndaTrend     = stateDetail.results.map(r => r.nda);
+  const indiaTrend   = stateDetail.results.map(r => r.india);
+  const turnoutTrend = stateDetail.results.map(r => r.turnout);
+  const voteShareTrend = stateDetail.results.map(r => r.ndaVoteShare);
 
   const voteSlices = [
     { label: 'NDA', value: result.ndaVoteShare, color: 'var(--nda)' },
@@ -43,31 +48,39 @@ export const StateDashboard: React.FC = () => {
         />
       </div>
 
-      <div className="widget accent-blue" style={{ gridColumn: 'span 3' }}>
-        <MetricCard
-          label="INDIA Alliance"
-          value={`${result.india}/${result.totalSeats}`}
-          accentClass=""
-          valueColor="var(--india)"
-        />
+      <MetricCard
+        label="INDIA Alliance"
+        value={`${result.india}/${result.totalSeats}`}
+        accentClass="accent-blue"
+        valueColor="var(--india)"
+        sparkData={indiaTrend}
+        sparkColor="var(--india)"
+        sparkLabels={yearLabels}
+        sparkUnit=" seats"
+        style={{ gridColumn: 'span 3' }}
+      >
         <div style={{ marginTop: 4, fontSize: 10, color: 'var(--text-muted)' }}>
           Others: {result.others} · Total LS seats: {result.totalSeats}
         </div>
-      </div>
+      </MetricCard>
 
-      <div className="widget accent-teal" style={{ gridColumn: 'span 3' }}>
-        <MetricCard
-          label="Voter Turnout"
-          value={`${result.turnout.toFixed(1)}%`}
-          accentClass=""
-          valueColor="var(--info)"
-        />
+      <MetricCard
+        label="Voter Turnout"
+        value={`${result.turnout.toFixed(1)}%`}
+        accentClass="accent-teal"
+        valueColor="var(--info)"
+        sparkData={turnoutTrend}
+        sparkColor="var(--info)"
+        sparkLabels={yearLabels}
+        sparkUnit="%"
+        style={{ gridColumn: 'span 3' }}
+      >
         <div style={{ marginTop: 4, fontSize: 10, color: 'var(--text-muted)' }}>
           {stateDetail.totalAC} Assembly Constituencies
         </div>
-      </div>
+      </MetricCard>
 
-      <div className="widget accent-purple" style={{ gridColumn: 'span 3' }}>
+      <div className="widget accent-purple" style={{ gridColumn: 'span 3', display: 'flex', flexDirection: 'column' }}>
         <span className="label">Vote Share — {selectedYear}</span>
         <VoteShareDonut
           slices={voteSlices}
@@ -75,6 +88,15 @@ export const StateDashboard: React.FC = () => {
           centerSub="NDA"
           size={80}
         />
+        <div style={{ marginTop: 'auto', paddingTop: 8 }}>
+          <Sparkline
+            data={voteShareTrend}
+            color="var(--nda)"
+            height={36}
+            labels={yearLabels}
+            unit="%"
+          />
+        </div>
       </div>
 
       {/* Map + panel — conditional layout */}
@@ -115,7 +137,7 @@ export const StateDashboard: React.FC = () => {
       </div>
 
       <div className="widget accent-blue" style={{ gridColumn: 'span 6' }}>
-        <TurnoutChart stateData={stateDetail} />
+        <TurnoutChart stateData={stateDetail} chartHeight={200} />
       </div>
 
     </div>

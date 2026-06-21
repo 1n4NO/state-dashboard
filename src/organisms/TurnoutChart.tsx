@@ -6,17 +6,16 @@ import { ChartTooltip } from '../atoms/ChartTooltip';
 
 interface TurnoutChartProps {
   stateData?: StateData | null;
+  chartHeight?: number;
 }
 
 interface TipState {
   x: number; y: number; label: string; value: number;
 }
 
-export const TurnoutChart: React.FC<TurnoutChartProps> = ({ stateData }) => {
+export const TurnoutChart: React.FC<TurnoutChartProps> = ({ stateData, chartHeight = 200 }) => {
   const svgRef = useRef<SVGSVGElement>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
   const [tip, setTip] = useState<TipState | null>(null);
-  const [chartH, setChartH] = useState(120);
 
   const data = stateData
     ? stateData.results.map(r => ({ label: String(r.year), value: r.turnout }))
@@ -39,25 +38,13 @@ export const TurnoutChart: React.FC<TurnoutChartProps> = ({ stateData }) => {
 
   const chartData = stateData ? data : stateRows;
 
-  // Keep a stable ref to setTip so D3 closures always have the latest setter
   const setTipRef = useRef(setTip);
   setTipRef.current = setTip;
-
-  // Measure container height so bars can fill it
-  useEffect(() => {
-    if (!containerRef.current) return;
-    const ro = new ResizeObserver(entries => {
-      const h = entries[0].contentRect.height;
-      if (h > 0) setChartH(h);
-    });
-    ro.observe(containerRef.current);
-    return () => ro.disconnect();
-  }, []);
 
   useEffect(() => {
     if (!svgRef.current) return;
     const w = 400;
-    const h = chartH;
+    const h = chartHeight;
     const padLeft = 4, padRight = 4, padBottom = 16, padTop = 6;
     const innerW = w - padLeft - padRight;
     const innerH = h - padBottom - padTop;
@@ -99,7 +86,6 @@ export const TurnoutChart: React.FC<TurnoutChartProps> = ({ stateData }) => {
         setTipRef.current(null);
       });
 
-    // X labels
     svg.selectAll('text.xl')
       .data(chartData)
       .join('text')
@@ -112,7 +98,6 @@ export const TurnoutChart: React.FC<TurnoutChartProps> = ({ stateData }) => {
       .attr('pointer-events', 'none')
       .text(d => d.label);
 
-    // Value labels above bars
     svg.selectAll('text.vl')
       .data(chartData)
       .join('text')
@@ -124,14 +109,16 @@ export const TurnoutChart: React.FC<TurnoutChartProps> = ({ stateData }) => {
       .attr('font-size', 8)
       .attr('pointer-events', 'none')
       .text(d => `${d.value.toFixed(0)}%`);
-  }, [chartData, chartH]);
+  }, [chartData, chartHeight]);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+    <div>
       <span className="label">{stateData ? 'Turnout by Election Year' : 'Turnout by State — 2024'}</span>
-      <div ref={containerRef} style={{ flex: 1, minHeight: 0, marginTop: 4 }}>
-        <svg ref={svgRef} preserveAspectRatio="none" style={{ width: '100%', height: '100%', display: 'block' }} />
-      </div>
+      <svg
+        ref={svgRef}
+        preserveAspectRatio="none"
+        style={{ width: '100%', height: chartHeight, display: 'block', marginTop: 4 }}
+      />
       {tip && (
         <ChartTooltip x={tip.x} y={tip.y} visible>
           <div style={{ fontWeight: 700, color: 'var(--india)', marginBottom: 3 }}>{tip.label}</div>

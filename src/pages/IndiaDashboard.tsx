@@ -232,11 +232,11 @@ export const IndiaDashboard: React.FC = () => {
       </div>
 
       {/* ── Row 4: Turnout + Intel at 50% width each ─────────────── */}
-      <div className="widget accent-blue" style={{ gridColumn: 'span 6', display: 'flex', flexDirection: 'column', height: 340 }}>
-        <TurnoutChart />
+      <div className="widget accent-blue" style={{ gridColumn: 'span 6' }}>
+        <TurnoutChart chartHeight={280} />
       </div>
 
-      <div className="widget accent-none" style={{ gridColumn: 'span 6', borderLeft: '2px solid var(--nda)', height: 340, overflow: 'auto' }}>
+      <div className="widget accent-none" style={{ gridColumn: 'span 6', borderLeft: '2px solid var(--nda)', alignSelf: 'start' }}>
         <span className="label" style={{ color: 'var(--nda)' }}>Election Intelligence</span>
         <IntelFeed />
       </div>

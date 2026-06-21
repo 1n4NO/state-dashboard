@@ -37,34 +37,44 @@ export const HistoricalBars: React.FC<HistoricalBarsProps> = ({ stateData }) => 
     setTip(t => t ? { ...t, x: e.clientX, y: e.clientY } : null);
   const leave = () => setTip(null);
 
+  const BAR_AREA = 150; // px available for bars (excluding labels below)
+  const LABEL_H = 28;  // year + india label height below each bar
+
   return (
     <>
-      <div>
+      <div style={{ display: 'flex', flexDirection: 'column' }}>
         <span className="label">NDA vs INDIA — Historical Seat Comparison</span>
-        <div style={{ display: 'flex', gap: 6, alignItems: 'flex-end', height: 80, marginTop: 8 }}>
-          {rows.map(r => (
-            <div
-              key={r.year}
-              style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0, cursor: 'pointer' }}
-              onMouseEnter={e => enter(e, r)}
-              onMouseMove={move}
-              onMouseLeave={leave}
-            >
-              <div style={{ width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', flex: 1, justifyContent: 'flex-end' }}>
+        {/* Outer row: each column is exactly (BAR_AREA + LABEL_H) tall */}
+        <div style={{ display: 'flex', gap: 8, marginTop: 10, height: BAR_AREA + LABEL_H }}>
+          {rows.map(r => {
+            const barH = Math.max(4, Math.round((r.nda / maxSeats) * BAR_AREA));
+            return (
+              <div
+                key={r.year}
+                style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', cursor: 'pointer' }}
+                onMouseEnter={e => enter(e, r)}
+                onMouseMove={move}
+                onMouseLeave={leave}
+              >
+                {/* spacer pushes bar to bottom of bar area */}
+                <div style={{ flex: 1 }} />
                 <div style={{ fontSize: 9, color: 'var(--text-muted)', marginBottom: 2 }}>{r.nda}</div>
-                <div style={{ width: '80%', display: 'flex', flexDirection: 'column', height: `${(r.nda / maxSeats) * 70}px` }}>
-                  <div style={{
-                    flex: 1, background: 'var(--nda)',
-                    borderRadius: '2px 2px 0 0',
-                    opacity: r.year === 2024 ? 1 : 0.65,
-                    transition: 'opacity 0.15s',
-                  }} />
+                <div style={{
+                  width: '85%',
+                  height: barH,
+                  background: 'var(--nda)',
+                  borderRadius: '3px 3px 0 0',
+                  opacity: r.year === 2024 ? 1 : 0.65,
+                  transition: 'opacity 0.15s',
+                }} />
+                {/* fixed-height label area below bar */}
+                <div style={{ height: LABEL_H, display: 'flex', flexDirection: 'column', alignItems: 'center', paddingTop: 4 }}>
+                  <div style={{ fontSize: 9, color: 'var(--text-muted)' }}>{r.year}</div>
+                  <div style={{ fontSize: 8, color: 'var(--india)', marginTop: 1 }}>I:{r.india}</div>
                 </div>
               </div>
-              <div style={{ fontSize: 9, color: 'var(--text-muted)', marginTop: 3 }}>{r.year}</div>
-              <div style={{ fontSize: 8, color: 'var(--india)', marginTop: 1 }}>I:{r.india}</div>
-            </div>
-          ))}
+            );
+          })}
         </div>
         {!stateData && (
           <div style={{ fontSize: 9, color: 'var(--text-muted)', marginTop: 4, textAlign: 'center' }}>
