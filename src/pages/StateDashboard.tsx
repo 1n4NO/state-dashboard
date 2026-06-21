@@ -124,7 +124,7 @@ export const StateDashboard: React.FC = () => {
             <StateMap />
           </div>
 
-          <div className="widget accent-orange" style={{ gridColumn: 'span 5' }}>
+          <div className="widget accent-orange" style={{ gridColumn: 'span 5', gridRow: 'span 2', overflowY: 'auto' }}>
             <span className="label">State Overview</span>
             <StateSummaryPanel />
           </div>

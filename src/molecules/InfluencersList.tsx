@@ -116,7 +116,6 @@ async function fetchSiasatPosts(): Promise<SiasatPost[]> {
 
 export const InfluencersList: React.FC<InfluencersListProps> = ({ region, level }) => {
   const influencers = seedDemoInfluencers(region, level);
-  const maxScore    = influencers[0]?.contribution_score ?? 1;
 
   const [tab, setTab]             = useState<'influencers' | 'latest'>('influencers');
   const [posts, setPosts]         = useState<SiasatPost[]>([]);
@@ -184,6 +183,9 @@ export const InfluencersList: React.FC<InfluencersListProps> = ({ region, level 
           Latest Posts
         </button>
       </div>
+
+      {/* ── Scrollable tab content ──────────────────────────────────── */}
+      <div style={{ overflowY: 'auto', maxHeight: '62vh' }}>
 
       {/* ── Influencers tab ─────────────────────────────────────────── */}
       {tab === 'influencers' && (
@@ -292,6 +294,8 @@ export const InfluencersList: React.FC<InfluencersListProps> = ({ region, level 
           </div>
         </div>
       )}
+
+      </div> {/* end scroll container */}
     </div>
   );
 };
