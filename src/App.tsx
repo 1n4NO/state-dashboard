@@ -163,6 +163,7 @@ const App: React.FC = () => {
         }}>
           {selectedYear === 2024 ? '18th Lok Sabha' : selectedYear === 2019 ? '17th Lok Sabha' : '16th Lok Sabha'}
         </div>
+
       </header>
 
       {/* Main content */}

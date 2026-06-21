@@ -5,6 +5,7 @@ import { Badge } from '../atoms/Badge';
 import { ProgressBar } from '../atoms/ProgressBar';
 import { SeatSplitBar } from '../molecules/SeatSplitBar';
 import { Sparkline } from '../atoms/Sparkline';
+import { InfluencersList } from '../molecules/InfluencersList';
 
 export const StateSummaryPanel: React.FC = () => {
   const { stateDetail, selectedYear } = useDashboardStore();
@@ -107,6 +108,11 @@ export const StateSummaryPanel: React.FC = () => {
         <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 2, fontSize: 9, color: 'var(--text-muted)' }}>
           <span>2014</span><span>2019</span><span>2024</span>
         </div>
+      </div>
+
+      {/* Influencers */}
+      <div style={{ borderTop: '1px solid var(--border)', paddingTop: 12 }}>
+        <InfluencersList region={stateDetail.name} level="state" />
       </div>
     </div>
   );

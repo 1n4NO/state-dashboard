@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useDashboardStore } from '../store/dashboardStore';
 import type { SelectedAC } from '../store/dashboardStore';
 import { SeatSplitBar } from '../molecules/SeatSplitBar';
+import { InfluencersList } from '../molecules/InfluencersList';
 
 interface PCResult {
   state: string;
@@ -250,6 +251,14 @@ export const ConstituencyPanel: React.FC = () => {
           })()}
         </div>
       )}
+
+      {/* Influencers for this district */}
+      <div style={{ borderTop: '1px solid var(--border)', paddingTop: 10 }}>
+        <InfluencersList
+          region={selectedAC.dist || selectedAC.ac_name}
+          level="district"
+        />
+      </div>
     </div>
   );
 };
